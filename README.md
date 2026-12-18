@@ -24,4 +24,4 @@ The **EduERP Development Master Tracker** (Google Sheet, tabs Releases, Release 
 2. Project Settings > Script properties: add `TEAM_CODE` (the code staff enter on the rating page).
 3. Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone. Copy the `/exec` URL.
 4. Paste the URL into `const API_URL = "";` in `dashboard/index.html` and `rate/index.html`, and commit.
-Until then both pages run on built-in snapshot data and ratings are not saved.
+Status: deployed on 18 Dec 2026 from ajeesh.edujobs@gmail.com (Apps Script project "EduERP Release API"); both pages use the live API.
