@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduERP Release Dashboard</title>
+<meta name="claude:search" content="A release management dashboard for an education ERP. It shows releases live and planned on a timeline, a table of every version with its delivery gates, features shipped per release and per module, open known issues and staff feature ratings. Also called a release tracker, version dashboard or changelog scorecard.">
+<style>
+:root{--navy:#10233d;--orange:#e86a33;--ink:#1f2a37;--muted:#5b6675;--faint:#8a94a3;--line:#e3e7ee;--grid:#eef1f5;--bg:#f3f5f8;--card:#fff;--bar:#2a4a75;
+--good:#1f7a4d;--good-bg:#e7f5ee;--warn:#9a6400;--warn-bg:#fff4dc;--crit:#b42318;--crit-bg:#fdecea;--plan:#5b6675;--plan-bg:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6eaf0;--muted:#a7b1bf;--faint:#7d8898;--line:#2b3442;--grid:#232b37;--bg:#121821;--card:#1a212c;--bar:#7fa6d9;
+--good:#5fcf98;--good-bg:#173527;--warn:#f0b54a;--warn-bg:#3a2c10;--crit:#ff8a7a;--crit-bg:#3d1c18;--plan:#a7b1bf;--plan-bg:#262f3c}}
+:root[data-theme=dark]{--ink:#e6eaf0;--muted:#a7b1bf;--faint:#7d8898;--line:#2b3442;--grid:#232b37;--bg:#121821;--card:#1a212c;--bar:#7fa6d9;
+--good:#5fcf98;--good-bg:#173527;--warn:#f0b54a;--warn-bg:#3a2c10;--crit:#ff8a7a;--crit-bg:#3d1c18;--plan:#a7b1bf;--plan-bg:#262f3c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+header{background:#10233d;color:#fff;padding:20px 24px;border-bottom:4px solid var(--orange)}
+header .kicker{font-size:12px;letter-spacing:2px;color:var(--orange);font-weight:700}
+header h1{margin:4px 0;font-size:24px}
+header p{margin:0;color:#b8c3d3;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+.note{font-size:12px;color:var(--muted);margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600}
+.tile .v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px;min-width:0}
+.row .card{margin-bottom:0}
+.card h2{font-size:15px;margin:0 0 2px;color:var(--ink)}
+.card .sub{font-size:12px;color:var(--muted);margin:0 0 12px}
+/* timeline */
+.tl{position:relative;height:122px;margin:6px 40px 4px}
+.tl .axis{position:absolute;left:0;right:0;top:46px;height:2px;background:var(--line)}
+.tl .today{position:absolute;top:22px;height:50px;border-left:2px dashed var(--orange)}
+.tl .today span{position:absolute;top:-18px;left:-18px;font-size:11px;color:var(--orange);font-weight:700}
+.tl .node{position:absolute;top:38px;transform:translateX(-50%);text-align:center;width:84px;cursor:default}
+.tl .dot{width:18px;height:18px;border-radius:50%;margin:0 auto;border:3px solid var(--card);box-shadow:0 0 0 2px currentColor;background:currentColor}
+.tl .node.planned .dot{background:var(--card)}
+.tl .node .ver{font-size:12px;font-weight:700;margin-top:4px;color:var(--ink)}
+.tl .node .dt{font-size:11px;color:var(--muted)}
+.tl .tick{position:absolute;font-size:10px;color:var(--faint);transform:translateX(-50%);border-left:1px solid var(--line);padding-left:3px}
+.undated{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st-live{color:var(--good);background:var(--good-bg)}.st-prog{color:var(--warn);background:var(--warn-bg)}.st-bad{color:var(--crit);background:var(--crit-bg)}.st-plan{color:var(--plan);background:var(--plan-bg)}
+/* table */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:7px 8px;vertical-align:top}
+td.d{white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.gate{display:inline-block;width:18px;text-align:center;font-weight:700}
+.gate.y{color:var(--good)}.gate.n{color:var(--faint)}
+/* bars */
+.bars{display:grid;grid-template-columns:minmax(90px,max-content) 1fr 38px;gap:6px 10px;align-items:center}
+.bars .lab{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.bars .track{position:relative;height:16px;border-left:1px solid var(--line)}
+.bars .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.bars .val{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.bars .hit{cursor:default}
+.empty{font-size:13px;color:var(--muted);padding:10px 0}
+.issue{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13px}
+.issue .id{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.comment{padding:8px 0;border-bottom:1px solid var(--grid)}
+.comment .meta{font-size:12px;color:var(--muted)}
+#tip{position:fixed;pointer-events:none;background:#10233d;color:#fff;font-size:12px;padding:7px 9px;border-radius:6px;max-width:260px;display:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">EDUERP · RELEASE MANAGEMENT</div>
+  <h1>Release Dashboard</h1>
+  <p id="gen">Loading…</p>
+</header>
+<main>
+  <p class="note" id="mode"></p>
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Release timeline</h2>
+    <p class="sub">Releases placed by actual date, or planned date when not yet released. Two-week sprints: code freeze on Wednesday of week 2, release the Monday after.</p>
+    <div class="tl" id="tl"></div>
+    <div class="undated" id="undated"></div>
+  </section>
+
+  <section class="card">
+    <h2>All releases</h2>
+    <p class="sub">Gates: D = dev complete, Q = QA passed, U = UAT signed off, N = release notes sent, T = training ready.</p>
+    <div class="tw"><table id="reltable"></table></div>
+  </section>
+
+  <div class="row">
+    <section class="card"><h2>Features shipped per release</h2><p class="sub">New and improved features in each live release.</p><div id="perRelease"></div></section>
+    <section class="card"><h2>Modules changed</h2><p class="sub">Features shipped per module across all releases, most changed first.</p><div id="perModule"></div></section>
+  </div>
+
+  <div class="row">
+    <section class="card"><h2>Team ratings by feature</h2><p class="sub">Average of usefulness, ease of use and stability (1-5), from staff ratings.</p><div id="ratFeat"></div></section>
+    <section class="card"><h2>Team ratings by role</h2><p class="sub">How each role rates the features it uses.</p><div class="tw"><table id="ratRole"></table></div></section>
+  </div>
+
+  <div class="row">
+    <section class="card"><h2>Open known issues</h2><p class="sub">Issues logged against live releases and not yet fixed.</p><div id="issues"></div></section>
+    <section class="card"><h2>Latest team comments</h2><p class="sub">Shown by role; names are not displayed.</p><div id="comments"></div></section>
+  </div>
+</main>
+<footer>Source: EduERP Development Master Tracker (Releases, Release Items and Feature Ratings tabs).</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* Paste the Apps Script web app URL (ends in /exec) here. Leave empty to show the built-in snapshot. */
+const API_URL = "";
+const SNAPSHOT = {"ok":true,"generatedAt":"2026-12-18 10:05","snapshot":true,"releases":[{"version":"v3.0.0","type":"Major","sprint":"Baseline","sprintStart":"","codeFreeze":"","planned":"","actual":"","environment":"Live","status":"Live","headline":"23 core modules live when version tracking started","features":23,"fixes":0,"openIssues":3,"gates":{"dev":true,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":true},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.0.1","type":"Minor","sprint":"","sprintStart":"","codeFreeze":"","planned":"","actual":"2026-12-08","environment":"Live","status":"Live","headline":"Batch Hub, new reports, trainer tools, external assessments","features":12,"fixes":0,"openIssues":5,"gates":{"dev":true,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":true},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.1.0","type":"Minor","sprint":"","sprintStart":"","codeFreeze":"","planned":"","actual":"2026-12-16","environment":"Live","status":"Live","headline":"Placement verification and Client module upgrade","features":11,"fixes":0,"openIssues":1,"gates":{"dev":true,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":true},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.2.0","type":"Minor","sprint":"Sprint 1","sprintStart":"2026-12-21","codeFreeze":"2026-12-30","planned":"2027-01-04","actual":"","environment":"Dev","status":"Planned","headline":"To be set at sprint planning","features":0,"fixes":0,"openIssues":0,"gates":{"dev":false,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":false},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.3.0","type":"Minor","sprint":"Sprint 2","sprintStart":"2027-01-04","codeFreeze":"2027-01-13","planned":"2027-01-18","actual":"","environment":"Dev","status":"Planned","headline":"To be set at sprint planning","features":0,"fixes":0,"openIssues":0,"gates":{"dev":false,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":false},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.4.0","type":"Minor","sprint":"Sprint 3","sprintStart":"2027-01-18","codeFreeze":"2027-01-27","planned":"2027-02-01","actual":"","environment":"Dev","status":"Planned","headline":"To be set at sprint planning","features":0,"fixes":0,"openIssues":0,"gates":{"dev":false,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":false},"avgRating":null,"ratings":0,"delay":null},{"version":"v3.5.0","type":"Minor","sprint":"Sprint 4","sprintStart":"2027-02-01","codeFreeze":"2027-02-10","planned":"2027-02-15","actual":"","environment":"Dev","status":"Planned","headline":"To be set at sprint planning","features":0,"fixes":0,"openIssues":0,"gates":{"dev":false,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":false},"avgRating":null,"ratings":0,"delay":null},{"version":"v4.0.0","type":"Major","sprint":"","sprintStart":"","codeFreeze":"","planned":"","actual":"","environment":"Dev","status":"Planned","headline":"EduERP 4.0 Phase 1: Global Organisation Master","features":0,"fixes":0,"openIssues":0,"gates":{"dev":false,"qa":false,"uat":false,"approvedBy":"","notes":false,"training":false},"avgRating":null,"ratings":0,"delay":null}],"modules":[{"id":"M01","name":"Getting Started","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M02","name":"Dashboards & Reports","features":2,"fixes":0,"openIssues":5,"latest":"v3.0.1"},{"id":"M03","name":"Analytics","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M04","name":"CMS Lead & Counselling Desk","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M05","name":"Website CMS","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M06","name":"Project Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M07","name":"Lead Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M08","name":"Batch Management","features":12,"fixes":0,"openIssues":0,"latest":"v3.1.0"},{"id":"M09","name":"Fees & Payments","features":2,"fixes":0,"openIssues":0,"latest":"v3.1.0"},{"id":"M10","name":"Live Classes & Events","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M11","name":"Center Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M12","name":"Course Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M13","name":"Client Module","features":5,"fixes":0,"openIssues":0,"latest":"v3.1.0"},{"id":"M14","name":"University Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M15","name":"Placement Module","features":6,"fixes":0,"openIssues":1,"latest":"v3.1.0"},{"id":"M16","name":"Candidate Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M17","name":"Candidate Support Tickets","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M18","name":"Audit Module","features":1,"fixes":0,"openIssues":1,"latest":"v3.0.0"},{"id":"M19","name":"Data Export Request","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M20","name":"Communication","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M21","name":"Survey Module","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"},{"id":"M22","name":"Exam & Certificates","features":1,"fixes":0,"openIssues":1,"latest":"v3.0.0"},{"id":"M22A","name":"External Assessments, Hall Tickets & Certificates","features":1,"fixes":0,"openIssues":1,"latest":"v3.0.1"},{"id":"M23","name":"User & System Administration","features":1,"fixes":0,"openIssues":0,"latest":"v3.0.0"}],"openIssues":[{"id":"REL-024","version":"v3.0.0","module":"M02","feature":"Finance Reports and Batch Payments disagree"},{"id":"REL-025","version":"v3.0.0","module":"M18","feature":"Audit Report ignores the project filter"},{"id":"REL-026","version":"v3.0.0","module":"M22","feature":"Exam Report shows 0% pass rate"},{"id":"REL-039","version":"v3.0.1","module":"M02","feature":"Admin Dashboard shows Page not found"},{"id":"REL-040","version":"v3.0.1","module":"M02","feature":"Trainer Performance shows 0 classes"},{"id":"REL-041","version":"v3.0.1","module":"M02","feature":"Room Utilisation report not working"},{"id":"REL-042","version":"v3.0.1","module":"M02","feature":"Help Insights report not working"},{"id":"REL-043","version":"v3.0.1","module":"M22A","feature":"Certificate download not confirmed"},{"id":"REL-055","version":"v3.1.0","module":"M15","feature":"Placement Report server error"}],"ratings":{"count":0,"average":null,"byFeature":[],"byRole":[],"comments":[]}};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtD = s => { if(!s) return "—"; const d=new Date(s+"T00:00:00"); return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); };
+const short = s => { const d=new Date(s+"T00:00:00"); return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}); };
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function statusChip(s){
+  const cls = s==="Live"?"st-live":(s==="Rolled back"||s==="Cancelled")?"st-bad":s==="Planned"?"st-plan":"st-prog";
+  const icon = s==="Live"?"✓":(s==="Rolled back"||s==="Cancelled")?"✕":s==="Planned"?"○":"◐";
+  return `<span class="chip ${cls}">${icon} ${esc(s)}</span>`;
+}
+const tip = $("tip");
+function bindTips(root){ root.querySelectorAll("[data-tip]").forEach(el=>{
+  el.addEventListener("mousemove",e=>{ tip.innerHTML=el.dataset.tip; tip.style.display="block"; tip.style.left=Math.min(e.clientX+12, innerWidth-280)+"px"; tip.style.top=(e.clientY+14)+"px"; });
+  el.addEventListener("mouseleave",()=>tip.style.display="none"); }); }
+
+function bars(el, rows, emptyText){
+  if(!rows.length){ el.innerHTML=`<div class="empty">${emptyText}</div>`; return; }
+  const max = Math.max(...rows.map(r=>r.v), 1);
+  el.innerHTML = `<div class="bars">${rows.map(r=>`
+    <div class="lab" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="track hit" data-tip="${esc(r.tip)}"><div class="fill" style="width:${(r.v/max*100).toFixed(1)}%"></div></div>
+    <div class="val">${r.fmt!=null?r.fmt:r.v}</div>`).join("")}</div>`;
+  bindTips(el);
+}
+
+function render(d){
+  $("gen").textContent = `Updated ${d.generatedAt} IST`;
+  $("mode").textContent = d.snapshot ? "Snapshot from the tracker on 18 Dec 2026. Live figures appear once the Apps Script link is added to API_URL in this file." : "";
+  const R = d.releases, live = R.filter(r=>r.status==="Live"), today = todayStr();
+  const upcoming = R.filter(r=>r.planned && r.planned>=today && r.status!=="Live").sort((a,b)=>a.planned<b.planned?-1:1);
+  const next = upcoming[0];
+  const measured = R.filter(r=>typeof r.delay==="number");
+  const onTime = measured.length ? Math.round(measured.filter(r=>r.delay<=0).length/measured.length*100) : null;
+  const cur = R.find(r=>r.sprintStart && r.planned && r.sprintStart<=today && r.planned>today);
+  const days = next ? Math.round((new Date(next.planned+"T00:00:00")-new Date(today+"T00:00:00"))/864e5) : null;
+  const feats = live.reduce((s,r)=>s+(r.features||0),0);
+  const tiles = [
+    ["Releases live", live.length, `${R.length-live.length} planned or in progress`],
+    ["Features shipped", feats, "new and improved, in live releases"],
+    ["Open known issues", d.openIssues.length, "logged against live releases"],
+    ["Next release", next?next.version:"—", next?`${fmtD(next.planned)} · in ${days} day${days===1?"":"s"}`:"not scheduled"],
+    ["Current sprint", cur?cur.sprint:"—", cur?`${cur.version} · code freeze ${fmtD(cur.codeFreeze)}`:"no sprint running today"],
+    ["On-time releases", onTime==null?"—":onTime+"%", measured.length?`${measured.length} release${measured.length>1?"s":""} with planned and actual dates`:"starts with Sprint 1"],
+    ["Team rating", d.ratings.average==null?"—":d.ratings.average.toFixed(2)+" / 5", d.ratings.count?`${d.ratings.count} ratings`:"no ratings yet"],
+  ];
+  $("tiles").innerHTML = tiles.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v">${esc(t[1])}</div><div class="s">${esc(t[2])}</div></div>`).join("");
+
+  // timeline
+  const dated = R.map(r=>({r, date:r.actual||r.planned})).filter(x=>x.date);
+  const undated = R.filter(r=>!(r.actual||r.planned));
+  if(dated.length){
+    const ts = dated.map(x=>+new Date(x.date+"T00:00:00")).concat(+new Date(today+"T00:00:00"));
+    const min = Math.min(...ts)-5*864e5, max = Math.max(...ts)+5*864e5;
+    const pos = s => ((+new Date(s+"T00:00:00")-min)/(max-min)*100);
+    let h = `<div class="axis"></div>`;
+    // month ticks
+    const m0 = new Date(min); m0.setDate(1); m0.setMonth(m0.getMonth()+1);
+    for(let m=new Date(m0); +m<max; m.setMonth(m.getMonth()+1)){
+      const p=(+m-min)/(max-min)*100; h += `<div class="tick" style="left:${p}%;top:100px">1 ${m.toLocaleDateString("en-IN",{month:"short"}) + " " + m.getFullYear()}</div>`;
+    }
+    h += `<div class="today" style="left:${pos(today)}%"><span>Today</span></div>`;
+    dated.forEach((x,i)=>{ const r=x.r; const col = r.status==="Live"?"var(--good)":r.status==="Planned"?"var(--plan)":(r.status==="Rolled back"||r.status==="Cancelled")?"var(--crit)":"var(--warn)";
+      const t = `<b>${esc(r.version)}</b> · ${esc(r.status)}<br>${esc(r.headline)}<br>${r.actual?"Released "+fmtD(r.actual):"Planned "+fmtD(r.planned)}${r.sprint?"<br>"+esc(r.sprint):""}${typeof r.delay==="number"?"<br>Delay: "+r.delay+" days":""}`;
+      h += `<div class="node ${r.status==="Live"?"":"planned"}" style="left:${pos(x.date)}%;color:${col};top:${i%2?24:38}px" data-tip="${t}"><div class="dot"></div><div class="ver">${esc(r.version)}</div><div class="dt">${short(x.date)}</div></div>`; });
+    $("tl").innerHTML = h; bindTips($("tl"));
+  }
+  $("undated").innerHTML = undated.length ? "Not on the timeline (no date recorded): " + undated.map(r=>`<span>${esc(r.version)} ${statusChip(r.status)}</span>`).join(" ") : "";
+
+  // table
+  const g = v => `<span class="gate ${v?"y":"n"}">${v?"✓":"–"}</span>`;
+  $("reltable").innerHTML = `<thead><tr><th>Version</th><th>Type</th><th>Sprint</th><th>Status</th><th>Headline</th><th>Planned</th><th>Actual</th><th class="n">Delay</th><th class="n">Features</th><th class="n">Fixes</th><th class="n">Open issues</th><th>Gates D Q U N T</th><th class="n">Rating</th></tr></thead><tbody>` +
+    R.slice().reverse().map(r=>`<tr><td><b>${esc(r.version)}</b></td><td>${esc(r.type)}</td><td>${esc(r.sprint||"")}</td><td>${statusChip(r.status)}</td><td>${esc(r.headline)}</td><td class="d">${fmtD(r.planned)}</td><td class="d">${fmtD(r.actual)}</td><td class="n">${typeof r.delay==="number"?r.delay+" d":"—"}</td><td class="n">${r.features??0}</td><td class="n">${r.fixes??0}</td><td class="n">${r.openIssues??0}</td><td>${g(r.gates.dev)}${g(r.gates.qa)}${g(r.gates.uat)}${g(r.gates.notes)}${g(r.gates.training)}</td><td class="n">${r.avgRating!=null?r.avgRating.toFixed(2)+" ("+r.ratings+")":"—"}</td></tr>`).join("") + "</tbody>";
+
+  bars($("perRelease"), live.map(r=>({label:r.version, v:r.features||0, tip:`<b>${esc(r.version)}</b><br>${r.features} features shipped<br>${r.fixes} fixes · ${r.openIssues} open issues`})), "No live releases yet.");
+  bars($("perModule"), d.modules.slice().sort((a,b)=>b.features-a.features).slice(0,12).map(m=>({label:`${m.id} ${m.name}`, v:m.features, tip:`<b>${esc(m.id)} ${esc(m.name)}</b><br>${m.features} features · ${m.fixes} fixes · ${m.openIssues} open issues<br>Last changed in ${esc(m.latest)}`})), "No modules recorded.");
+
+  const bf = d.ratings.byFeature.slice().sort((a,b)=>b.avg-a.avg);
+  bars($("ratFeat"), bf.slice(0,12).map(f=>({label:f.feature, v:f.avg, fmt:f.avg.toFixed(2), tip:`<b>${esc(f.feature)}</b> (${esc(f.version)})<br>Average ${f.avg.toFixed(2)} from ${f.n} rating${f.n>1?"s":""}`})), "No ratings yet. Share the rating page with staff after each release.");
+  $("ratRole").innerHTML = d.ratings.byRole.length ? `<thead><tr><th>Role</th><th class="n">Ratings</th><th class="n">Overall</th><th class="n">Usefulness</th><th class="n">Ease</th><th class="n">Stability</th></tr></thead><tbody>${d.ratings.byRole.sort((a,b)=>b.n-a.n).map(r=>`<tr><td>${esc(r.role)}</td><td class="n">${r.n}</td><td class="n">${r.overall.toFixed(2)}</td><td class="n">${r.usefulness.toFixed(2)}</td><td class="n">${r.ease.toFixed(2)}</td><td class="n">${r.stability.toFixed(2)}</td></tr>`).join("")}</tbody>` : `<tbody><tr><td class="empty">No ratings yet.</td></tr></tbody>`;
+
+  $("issues").innerHTML = d.openIssues.length ? d.openIssues.slice().reverse().map(i=>`<div class="issue"><span class="id">${esc(i.id)}</span><span><b>${esc(i.feature)}</b><br><span class="id">${esc(i.module)} · ${esc(i.version)}</span></span></div>`).join("") : `<div class="empty">No open issues.</div>`;
+  $("comments").innerHTML = d.ratings.comments.length ? d.ratings.comments.map(c=>`<div class="comment"><div>${esc(c.comment)}</div><div class="meta">${esc(c.feature)} · ${esc(c.role)} · ${c.overall!=null?c.overall.toFixed(1)+"/5":""} · ${fmtD(c.date)}</div></div>`).join("") : `<div class="empty">No comments yet.</div>`;
+}
+
+(async()=>{
+  if(!API_URL){ render(SNAPSHOT); return; }
+  try{ const r = await fetch(API_URL+"?action=dashboard"); const d = await r.json(); if(!d.ok) throw new Error(d.error); render(d); }
+  catch(e){ render(SNAPSHOT); $("mode").textContent = "Live data could not be loaded, so the snapshot from 18 Dec 2026 is shown."; }
+})();
+</script>
+</body>
+</html>

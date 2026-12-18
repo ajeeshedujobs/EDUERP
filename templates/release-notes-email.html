@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>EduERP {{VERSION}} Release Notes</title></head>
+<!--
+  EduERP release notes email template (one per release).
+  Fill it from the tracker: Releases row for {{VERSION}} and every Release Items row with that version.
+  - One <tr> block per feature (copy the FEATURE block). Group features under section headings by module.
+  - Known issues: list Release Items with Type = Known issue and Status = Open issue for this version. Delete the box if none.
+  - {{RATING_LINK}} is the GitLab rating page; {{TEAM_CODE}} is the Apps Script TEAM_CODE.
+  Subject line: EduERP {{VERSION}} is live: {{HEADLINE}} ({{RELEASE_DATE}})
+-->
+<body style="margin:0;padding:0;background:#eef1f5;font-family:Arial,Helvetica,sans-serif;color:#1f2a37;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f5;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;">
+
+<tr><td style="background:#10233d;padding:28px 32px;border-bottom:5px solid #e86a33;">
+  <div style="font-size:13px;letter-spacing:2px;color:#e86a33;font-weight:bold;">EDUERP RELEASE NOTES</div>
+  <div style="font-size:28px;font-weight:bold;color:#ffffff;margin-top:6px;">Version {{VERSION}}</div>
+  <div style="font-size:14px;color:#a5b1c4;margin-top:6px;">Released {{RELEASE_DATE}} &nbsp;·&nbsp; {{SPRINT}} &nbsp;·&nbsp; Edujobs Academy</div>
+</td></tr>
+
+<tr><td style="padding:28px 32px 8px 32px;font-size:15px;line-height:1.6;">
+  <p style="margin:0 0 12px 0;">Dear Team,</p>
+  <p style="margin:0 0 12px 0;"><b>EduERP {{VERSION}}</b> is now live. {{ONE_LINE_SUMMARY}}</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px 0;">
+    <tr>
+      <td style="padding:8px 14px;background:#f3f5f8;border-radius:6px;font-size:13px;"><b style="font-size:18px;color:#10233d;">{{NEW_COUNT}}</b><br>new features</td>
+      <td style="width:8px;"></td>
+      <td style="padding:8px 14px;background:#f3f5f8;border-radius:6px;font-size:13px;"><b style="font-size:18px;color:#10233d;">{{IMPROVED_COUNT}}</b><br>improvements</td>
+      <td style="width:8px;"></td>
+      <td style="padding:8px 14px;background:#f3f5f8;border-radius:6px;font-size:13px;"><b style="font-size:18px;color:#10233d;">{{FIXED_COUNT}}</b><br>fixes</td>
+    </tr>
+  </table>
+</td></tr>
+
+<!-- SECTION: repeat per module -->
+<tr><td style="padding:20px 32px 0 32px;">
+  <div style="font-size:12px;letter-spacing:1.5px;color:#e86a33;font-weight:bold;border-bottom:1px solid #e5e8ee;padding-bottom:6px;">{{MODULE_NAME_UPPERCASE}}</div>
+</td></tr>
+<!-- FEATURE: repeat per Release Item -->
+<tr><td style="padding:12px 32px 0 32px;">
+  <div style="font-size:16px;font-weight:bold;color:#10233d;">{{FEATURE_TITLE}} <span style="font-size:11px;font-weight:bold;color:#a4441a;background:#fff1ea;padding:1px 7px;border-radius:10px;">{{TYPE}}</span></div>
+  <div style="font-size:14px;line-height:1.55;color:#4b5563;margin-top:4px;">{{WHAT_IT_DOES}}</div>
+  <div style="font-size:12px;color:#8a94a3;margin-top:3px;">For: {{ROLES}} &nbsp;·&nbsp; Training: {{TRAINING_MODULE}}</div>
+</td></tr>
+<!-- /FEATURE -->
+<!-- /SECTION -->
+
+<!-- KNOWN ISSUES: delete if none -->
+<tr><td style="padding:24px 32px 0 32px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdecea;border-left:5px solid #b42318;border-radius:6px;">
+  <tr><td style="padding:14px 18px;font-size:14px;line-height:1.6;color:#1f2a37;">
+    <b style="color:#b42318;">Known issues we are fixing</b><br>{{KNOWN_ISSUES_LIST}}
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="padding:24px 32px 0 32px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff4ee;border-left:5px solid #e86a33;border-radius:6px;">
+  <tr><td style="padding:18px 20px;font-size:14px;line-height:1.6;color:#1f2a37;">
+    <b style="font-size:15px;color:#10233d;">Tell us how it works for you</b><br>
+    After you have used the new features, please rate them (about two minutes): <a href="{{RATING_LINK}}" style="color:#e86a33;font-weight:bold;">Rate EduERP {{VERSION}}</a><br>
+    Team code: <b>{{TEAM_CODE}}</b>. Your ratings decide what the ERP team improves in the next sprint.
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="padding:24px 32px 28px 32px;font-size:15px;line-height:1.6;">
+  <p style="margin:0 0 12px 0;">Log in at <a href="https://eduerp.jobsacademy.co.in" style="color:#e86a33;font-weight:bold;">eduerp.jobsacademy.co.in</a>. Training videos and guides for these features are in the EduERP training course. For questions or problems, reply to this email or contact the Automation team.</p>
+  <p style="margin:0;">Regards,<br><b>Ajeesh Vijayan</b><br>Senior Manager – Support<br>Edujobs Academy Pvt Ltd</p>
+</td></tr>
+
+<tr><td style="background:#10233d;padding:14px 32px;font-size:12px;color:#a5b1c4;text-align:center;">EduERP {{VERSION}} &nbsp;·&nbsp; {{RELEASE_DATE}} &nbsp;·&nbsp; Next release planned {{NEXT_RELEASE_DATE}}</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
